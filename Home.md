@@ -3,7 +3,7 @@
 Here you will find useful information about the VoronoiKoitlin library and how to use it in general. The library is used for generating voronoi diagram or delaunay triangulation and it implies useful methods for drawing the different elements on canvas or generating svg path data that can later be saved into [SVG](https://en.wikipedia.org/wiki/Scalable_Vector_Graphics) file. 
 
 
-## Delaunay
+# Delaunay
 Delaunay class is used when you want to generate the [Delaunay triangulation](https://en.wikipedia.org/wiki/Delaunay_triangulation), but since the algorithm for generating the Voronoi diagram is constructed by connecting the circumcenters of adjacent triangles in the Delaunay triangulation it is also needed when creating a Voronoi object.
 
 <img src="https://github.com/slaviboy/VoronoiKotlin/blob/master/screens/1.png" alt="Image" width="795px" height="auto" />
@@ -115,7 +115,7 @@ To draw the delaunay triangulation into [android.graphics.Path](https://develope
 <br>
 <img src="https://github.com/slaviboy/VoronoiKotlin/blob/master/screens/5.png" alt="Image" width="614px" height="auto" />
  
-To render all lines for the Delaunay triangulation use the methods **render()**, you can specify a existing path as first argument if you want to reuse an existing path otherwise a new Path is automatically created and returned. This is also true for all other render methods, they all can receive a path object as argument and return the path with all drawings. Reusing existing path, instead of creating new path each time requires less resources and is consider faster.
+To render all lines for the Delaunay triangulation use the methods **render()**, you can specify a existing path as first argument in case you want to reuse an existing path otherwise a new Path is automatically created and returned. This is also true for all other render methods, they all can receive a path object as argument and return the path with all drawings. Reusing existing path, instead of creating new path each time requires less resources and is consider faster.
 
 To render only the hull lines for the Delunay triangulation use the method **renderHull()** and to render only the half-edges lines use the method **renderHalfEdges()**. The method for rendering the hull has two arguments one for the path and second showing if path is closed or not. The method for rendering half-edges has only one argument for the path.
 
@@ -164,7 +164,7 @@ val path7 = delaunay.renderCenters(10.0)
 ### Update Delaunay Triangulation
 To update the delaunay use the method **update()**, this method is used when you update the coordinates of the input points. That way there is no need to recreate new Delaunay object.
 
-## Voronoi
+# Voronoi
 Voronoi class is used when you want to generate the [Voronoi diagram](https://en.wikipedia.org/wiki/Voronoi_diagram#:~:text=In%20mathematics%2C%20a%20Voronoi%20diagram,%2C%20sites%2C%20or%20generators), but since the algorithm for generating thediagram is constructed by connecting the circumcenters of adjacent triangles in the Delaunay triangulation. That mean that Delaunay object it is also needed when constructing the Voronoi diagram. Fist argument of the constructor is the Delaunay object and the second argument is bound for limiting the voronoi diagram in the given boundary box, since lines for the Voronoi diagram are clipped to the bound
 
 <img src="https://github.com/slaviboy/VoronoiKotlin/blob/master/screens/2.png" alt="Image" width="795px" height="auto" />
@@ -219,8 +219,7 @@ val delaunay: Delaunay = Delaunay(
 
 // create voronoi object
 val voronoi: Voronoi = Voronoi(delaunay)
-
-
+ 
 // get all cells coordinates
 val cellsCoordinates: ArrayList<ArrayList<Double>> = voronoi.getCellsCoordinates()
 
@@ -231,15 +230,89 @@ val cellsCoordinatesSequence: List<Voronoi.CellValues> = voronoi.getCellsCoordin
 val cellsCenterCoordinates: ArrayList<Double> = voronoi.getCellsCenterCoordinates()
 
 // get all line coordinates for all cells
+val linesCoordinates: ArrayList<Double> = voronoi.getLinesCoordinates()
+
+// get cell coordinates for particular cell given by index
+val cellCoordinates: Voronoi.CellValues = voronoi.getCellCoordinates(2)
 ```
 
 ### Draw Voronoi Diagram
  
-To draw the voronoi diagraminto [android.graphics.Path](https://developer.android.com/reference/android/graphics/Path) that can later be drawn on to View canvas, use the **render** methods. These methods can receive any of the two available object types: 
+To draw the voronoi diagram into [android.graphics.Path](https://developer.android.com/reference/android/graphics/Path) that can later be drawn on to View canvas, use the **render** methods. These methods can receive any of the two available object types as argument: 
 * **android.graphics.Path** 
 * **com.slaviboy.voronoi.Path**
 
 <br>
 <img src="https://github.com/slaviboy/VoronoiKotlin/blob/master/screens/7.png" alt="Image" width="666px" height="auto" />
 
+To render all lines for the voronoi diagram use the methods **render()**, you can specify a existing path as first argument in case you want to reuse an existing path otherwise a new Path is automatically created and returned. This is also true for all other render methods, they all can receive a path object as argument and return the path with all drawings. Reusing existing path, instead of creating new path each time requires less resources and is consider faster.
+
+To render the bound of the voronoi diagram as rectangle use the method **renderBounds()**, you can specify a existing path as first argument in case you want to reuse an existing path otherwise a new Path is automatically created and returned.
+
+To render particular cell use the method **renderCell()**, first argument is the index of the polygon(cell) and you can specify a existing path as second argument in case you want to reuse an existing path otherwise a new Path is automatically created and returned. Third argument is whether the path should be closed or not. This method is useful if you want to set the color for each polygon separately.
+
+To render the input points use method **renderInputPoints()**, this method calls the original method from the Delaunay class. First argument is the radius of the circles for the input points and use second argument if you want to specify a existing path as second argument in case you want to reuse an existing path otherwise a new Path is automatically created and returned.
+
+To render the center points(centroid) of all polygons use the method **renderCenters()**. First argument is the radius of the circles for the input points and use second argument if you want to specify a existing path as second argument in case you want to reuse an existing path otherwise a new Path is automatically created and returned.
+
+
+```kotlin
+
+// create delaunay object
+val delaunay: Delaunay = Delaunay(
+    110.0, 110.7,  // x1,y1
+    233.0, 210.0,  // x2,y2
+    320.0, 155.0,  // x3,y3
+    277.0, 588.0   // x4,y4
+)
+
+// create voronoi object
+val voronoi: Voronoi = Voronoi(delaunay)
+ 
+// render all lines for the voronoi diagram
+val path1 = voronoi.render()
+
+// use existing path and render all lines for the voronoi diagram
+val path = Path()
+voronoi.render(path)
+
+// render voronoi diagram bound as rectangle
+val path2 = voronoi.renderBounds()
+
+// render particular cell using its index
+val path3 = voronoi.renderCell(1)
+
+// render the input points as circles with specified radius
+val path4 = voronoi.renderInputPoints(10.0)
+
+// render the center points for all polygons(cells) with specified radius
+val path5 = voronoi.renderCenters(10.0)
+```
+
 ### Lloyd Relaxation
+The algorithm moves each input point towards the center of its coronoi polygon(cell), and repeats. You can learn more about the [Lloyd’s relaxation algorithm](https://en.wikipedia.org/wiki/Lloyd's_algorithm).
+
+<br>
+<img src="https://github.com/slaviboy/VoronoiKotlin/blob/master/screens/3.png" alt="Image" width="666px" height="auto" />
+
+To apply the Lloyd relaxation use the method **relax()**, where you specify the number of iteration of the algorithm.
+
+```kotlin
+
+// create delaunay object
+val delaunay: Delaunay = Delaunay(
+    110.0, 110.7,  // x1,y1
+    233.0, 210.0,  // x2,y2
+    320.0, 155.0,  // x3,y3
+    277.0, 588.0   // x4,y4
+)
+
+// create voronoi object
+val voronoi: Voronoi = Voronoi(delaunay)
+ 
+// apply the Lloyd algorithm 50 times
+voronoi.relax(50)
+
+// render all lines of the voronoi diagram
+val path = voronoi.render() 
+```
