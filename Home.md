@@ -316,3 +316,91 @@ voronoi.relax(50)
 // render all lines of the voronoi diagram
 val path = voronoi.render() 
 ```
+
+# Path
+Path class from the library which is located in **com.slaviboy.voronoi.Path**, is used to render delaunay or voronoi objects and represent them as [SVG path data](https://www.w3.org/TR/SVG/paths.html). That way you can save the delaunay traingulation or the voronoi diagram in to [SVG file](https://en.wikipedia.org/wiki/Scalable_Vector_Graphics). The class has multiple rendering methods that are used for representing different shapes like: circles, lines and rectangles. This is different from **android.graphics.Path**, which is native android class and is used to generate path that can be draw on canvas from your View.
+
+Here are the available methods for representing drawing different shapes:
+* **moveTo(x: Double, y: Double)** - move the points, used for generating lines before using the command lineTo
+* **lineTo(x: Double, y: Double)** - generate line from previous point to current point
+* **arc(x: Double, y: Double, r: Double)** - generate circle 
+* **rect(x: Double, y: Double, w: Double, h: Double)** - generate rectangle
+* **closePath()** - close the path
+
+```kotlin
+
+// create the path object
+val path: Path = Path()
+
+// move pointer for current point location
+path.moveTo(100.0, 100.0)
+
+// create line from previous point (100.0, 100.0), to current point (141.3, 199.2)
+path.lineTo(141.3, 199.2)
+
+// create line from previous point (141.3, 199.2), to current point (160.3, 166.6)
+path.lineTo(160.3, 166.6)
+
+// close the path forming a triangle
+path.closePath()
+
+// create rectangle
+path.rect(100.0, 100.0, 400.0, 200.0)
+
+// create circles
+path.arc(100.0, 100.0, 20.0)
+path.arc(500.0, 100.0, 20.0)
+path.arc(100.0, 300.0, 40.0)
+path.arc(500.0, 300.0, 10.0)
+
+// get the path data
+val pathData = path.getSVG(strokeColor = Color.BLUE, strokeWidth = 2.5)
+
+```
+
+<br>
+<img src="https://github.com/slaviboy/VoronoiKotlin/blob/master/screens/8.png" alt="Image" width="666px" height="auto" />
+
+# Polygon
+Polygon class is used to represent polygon(cell) of the voronoi diagram and has useful methods that helps determine polygon properties such as center, area and perimetur of the polygon. The class is very similar to the Path class for generating lines using methods **moveTo()**, **lineTo()** and **closePath()**.
+
+Below are given the available methods for determine of current polygon:
+* **area()** - find area of current polygon
+* **center()** - find center point(centroid) of current polygon
+* **contains(x: Double, y: Double)** - find if point given by its x and y coordinates is inside current polygon
+* **perimeter()** - find perimeter of current polygon (sum of the length for all sides)
+* **bound()** - find the boundary box of current polygon 
+
+```kotlin
+
+// create the polygon object
+val polygon = Polygon()
+
+// move pointer for current point location
+polygon.moveTo(0.0, 0.0)
+
+// create line from previous point (0.0, 0.0), to current point (200.0, 0.0)
+polygon.lineTo(200.0, 0.0)
+
+// create line from previous point (200.0, 0.0), to current point (200.0, 200.0)
+polygon.lineTo(200.0, 200.0)
+
+// create line from previous point (200.0, 200.0), to current point (0.0, 200.0)
+polygon.lineTo(0.0, 200.0)
+
+// close path
+polygon.closePath()
+
+
+// find polygon area
+val area: Double = polygon.area()
+
+// find polygon perimeter
+val perimeter: Double = polygon.perimeter()
+
+// find polygon center
+val center: PointD = polygon.center()
+
+// check if point with coordinates (150.0, 150.0) is inside the polygon
+val isPointInside = polygon.contains(150.0, 150.0)
+```
